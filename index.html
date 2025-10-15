@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trikafta® Professional Dosing Calculator</title>
+    <!-- Font Fallback: Adhering to Gotham Rounded/Arial Rounded MT Bold preference, with Inter as a clean sans-serif fallback -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Trikafta Brand Colors from Style Guide */
+            --primary-teal: #1CBAB6; /* Wordmark/Headline elements */
+            --accent-violet: #C03094; /* Arcs, section dividers, accents */
+            --dark-blue: #264D85;    /* Minor accents, motif details, key text */
+            --bright-teal: #23D6C6;  /* Highlight details */
+            --white: #FFFFFF;
+            --black: #000000;
+            
+            /* Supporting Colors */
+            --error-red: #D32F2F;
+            --warning-orange: #FF9800;
+            --light-gray: #F0F0F0; /* Cleaned up light gray */
+            --border-gray: #D5D5D5; /* Lighter, cleaner border */
+            --text-gray: #333333;  /* Closer to black/neutral grey for detail */
+            
+            /* Generous Spacing and Rounded Lines */
+            --radius-large: 16px;
+            --radius-medium: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Adhering to Gotham Rounded/Arial Rounded MT Bold preference, using Inter as a modern fallback */
+        body {
+            font-family: 'Gotham Rounded', 'Arial Rounded MT Bold', 'Inter', Arial, sans-serif;
+            background-color: var(--white);
+            color: var(--text-gray);
+            line-height: 1.6;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 30px; /* Generous Spacing */
+        }
+
+        /* --- Header Styling --- */
+        .header {
+            /* Using a simplified, clean gradient */
+            background: linear-gradient(135deg, var(--primary-teal), var(--bright-teal));
+            color: var(--white);
+            padding: 30px;
+            text-align: center;
+            border-radius: var(--radius-large); /* Smooth, rounded lines */
+            margin-bottom: 35px;
+            box-shadow: 0 6px 15px rgba(28, 186, 182, 0.25);
+        }
+
+        .warning-header {
+            background-color: var(--error-red);
+            color: var(--white);
+            padding: 12px 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            border-radius: var(--radius-medium);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* Reinstated .brand-title style for text-based logo */
+        .brand-title {
+            font-size: 3em;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--white); 
+            display: block; /* Make text title visible again */
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            font-weight: 500;
+            opacity: 0.95;
+            margin-top: 5px;
+        }
+
+        /* --- Main Content Layout --- */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr; /* Results section slightly wider */
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .input-section, .results-section {
+            background: var(--white);
+            border-radius: var(--radius-large);
+            padding: 30px; /* Generous Spacing */
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            border: 1px solid var(--border-gray);
+        }
+
+        /* --- Section Title (Using Violet Accent as Divider) --- */
+        .section-title {
+            color: var(--dark-blue);
+            font-size: 1.5em;
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            /* Violet/Magenta for section divider accent - adhering to style guide */
+            border-bottom: 4px solid var(--accent-violet); 
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 25px; /* Generous Spacing */
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600; /* Medium/Bold for headlines/labels */
+            color: var(--dark-blue);
+            font-size: 1.05em;
+        }
+
+        /* --- Input Styling --- */
+        input[type="number"], select {
+            width: 100%;
+            padding: 14px 12px;
+            border: 1px solid var(--border-gray);
+            border-radius: var(--radius-medium);
+            font-size: 16px;
+            background-color: var(--light-gray); /* Light background for fields */
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-teal);
+            box-shadow: 0 0 0 4px rgba(28, 186, 182, 0.15);
+            background-color: var(--white);
+        }
+        
+        /* --- Drug Interaction Group Styling (Updated for Clarity and Space) --- */
+        .interaction-group {
+            margin-bottom: 25px; /* Increased margin */
+            padding: 20px; /* Increased padding */
+            border-radius: var(--radius-medium);
+            border: 1px solid var(--primary-teal); /* Use subtle Teal border for normal groups */
+            background-color: var(--white); /* Clear white background for better contrast/professionalism */
+            box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .interaction-group .interaction-title {
+            font-weight: 700; /* Bolder title */
+            color: var(--dark-blue);
+            margin-bottom: 12px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid var(--accent-violet); /* Subtler violet line just under the title */
+            font-size: 1.1em;
+            letter-spacing: 0.5px;
+        }
+        
+        .contraindicated {
+            background-color: rgba(211, 47, 47, 0.05); /* Very light red wash */
+            border: 3px solid var(--error-red); /* Stronger border for critical warning */
+            box-shadow: 0 2px 8px rgba(211, 47, 47, 0.1);
+        }
+
+        .contraindicated .interaction-title {
+            color: var(--error-red);
+            border-bottom-color: var(--error-red);
+        }
+
+        /* --- Multi-Select Group Styling (Updated for size/space) --- */
+        .multi-select {
+            min-height: 140px; /* Increased height for less "tightness" */
+            font-size: 15px; /* Slightly larger text for options */
+            border-radius: var(--radius-medium);
+            padding: 10px; /* Slightly more internal padding */
+            border: 1px solid var(--border-gray);
+            background-color: var(--light-gray);
+            line-height: 1.4; /* Better line spacing */
+        }
+
+        .multi-select option:checked {
+            background: var(--primary-teal);
+            color: var(--white);
+        }
+        
+        .form-group small {
+            display: block;
+            margin-top: 8px; /* Increased margin */
+            color: #888;
+            font-size: 12px;
+        }
+
+        /* --- Button Styling --- */
+        .calculate-btn {
+            /* Clean, geometric gradient */
+            background: linear-gradient(135deg, var(--primary-teal), var(--bright-teal));
+            color: var(--white);
+            border: none;
+            padding: 16px 30px;
+            font-size: 1.1em;
+            font-weight: 700;
+            border-radius: var(--radius-medium);
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 3px 10px rgba(28, 186, 182, 0.4);
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(28, 186, 182, 0.5);
+        }
+
+        .calculate-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .reset-btn {
+            background: var(--dark-blue);
+            color: var(--white);
+            border: none;
+            padding: 12px 20px;
+            font-size: 1em;
+            font-weight: 500;
+            border-radius: var(--radius-medium);
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+            transition: background-color 0.3s, opacity 0.3s;
+        }
+
+        .reset-btn:hover {
+            background-color: #1e3a6f; /* Slightly darker dark blue */
+        }
+        
+        /* --- Results Styling --- */
+        .results-section {
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .error-message {
+            background-color: rgba(211, 47, 47, 0.1);
+            border: 2px solid var(--error-red);
+            color: var(--error-red);
+            padding: 20px;
+            border-radius: var(--radius-medium);
+            margin: 15px 0;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .warning-message {
+            background-color: rgba(255, 152, 0, 0.1);
+            border: 2px solid var(--warning-orange);
+            color: #E65100;
+            padding: 20px;
+            border-radius: var(--radius-medium);
+            margin: 15px 0;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .dose-result {
+            /* Emphasize the result with a light teal background and strong teal border */
+            background-color: rgba(28, 186, 182, 0.05); 
+            border: 2px solid var(--primary-teal);
+            border-radius: var(--radius-medium);
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .dose-time {
+            color: var(--dark-blue);
+            font-weight: 700;
+            font-size: 1.25em;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-violet); /* Using Violet Accent for internal divider */
+            padding-bottom: 8px;
+        }
+
+        .dose-detail {
+            font-size: 17px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: var(--text-gray);
+        }
+        
+        /* --- Regulatory Info Styling --- */
+        .regulatory-info {
+            background: var(--light-gray);
+            border-radius: var(--radius-large);
+            padding: 30px;
+            margin-top: 30px;
+            border: 1px solid var(--border-gray);
+        }
+
+        .regulatory-title {
+            color: var(--dark-blue);
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary-teal);
+            padding-bottom: 8px;
+        }
+
+        .liver-warning {
+            /* Strong visual emphasis for critical safety info */
+            background-color: rgba(211, 47, 47, 0.08); 
+            border: 3px solid var(--error-red);
+            padding: 20px;
+            border-radius: var(--radius-medium);
+            margin: 20px 0;
+        }
+
+        .liver-warning-title {
+            color: var(--error-red);
+            font-weight: 700;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed var(--error-red);
+            padding-bottom: 5px;
+        }
+
+        .contact-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .contact-item {
+            background: var(--white);
+            padding: 15px;
+            border-radius: var(--radius-medium);
+            border: 1px solid var(--border-gray);
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .missed-dose-guidance {
+            /* Using Dark Blue for clear, non-critical guidance */
+            background: rgba(38, 77, 133, 0.05); 
+            border: 2px solid var(--dark-blue);
+            border-radius: var(--radius-medium);
+            padding: 20px;
+            margin: 20px 0;
+            line-height: 1.5;
+        }
+
+        .missed-dose-title {
+            color: var(--dark-blue);
+            font-weight: 700;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        
+        .print-btn {
+            background: var(--dark-blue);
+            color: var(--white);
+            border: none;
+            padding: 12px 20px;
+            font-size: 1em;
+            font-weight: 600;
+            border-radius: var(--radius-medium);
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .print-btn:hover {
+            background: var(--primary-teal); /* Teal hover for print/secondary action */
+        }
+        
+        .footer-disclaimer {
+            font-size: 0.7em; /* Small font size for disclaimer */
+            color: #666;
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            border-top: 1px solid var(--border-gray);
+        }
+        
+        .footer-disclaimer p {
+            margin: 5px 0; /* Add margin to separate lines */
+            text-align: center;
+            line-height: 1.4;
+        }
+
+
+        /* --- Responsiveness --- */
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .brand-title {
+                font-size: 2.2em;
+            }
+            .header {
+                padding: 20px;
+            }
+            .input-section, .results-section, .regulatory-info {
+                padding: 20px;
+            }
+        }
+
+        /* --- Print Styles (Preserving the original print logic) --- */
+        @media print {
+            .input-section, .calculate-btn, .reset-btn, .print-btn, .warning-header, .footer-disclaimer {
+                display: none !important; /* Hide disclaimer in print */
+            }
+            
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            body {
+                font-size: 12px;
+                line-height: 1.4;
+                color: black;
+                background: white;
+            }
+            
+            .header {
+                background: none !important;
+                color: black !important;
+                border: 2px solid black;
+                box-shadow: none;
+                page-break-inside: avoid;
+            }
+            
+            .results-section, .dose-result, .regulatory-info, .liver-warning, .error-message, .warning-message, .missed-dose-guidance {
+                box-shadow: none;
+                border: 2px solid black;
+                background: none !important;
+                page-break-inside: avoid;
+            }
+            
+            .dose-time {
+                border-bottom: 1px solid black !important;
+            }
+            
+            * {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- FOR HEALTHCARE PROFESSIONALS ONLY - Prominent and professional -->
+        <div class="warning-header">
+            FOR HEALTHCARE PROFESSIONALS ONLY
+        </div>
+        
+        <!-- Header Section - Branding Dominance -->
+        <div class="header">
+            <!-- Trikafta Text Title Reinstated -->
+            <div class="brand-title">Trikafta®</div>
+            
+            <!-- The old logo image tag is removed -->
+            
+            <div class="subtitle">Professional Dosing Calculator</div>
+            <div style="font-size: 0.9em; margin-top: 10px; opacity: 0.8; font-weight: 300;">
+                elexacaftor/tezacaftor/ivacaftor - UAE Healthcare Professionals
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <!-- Section Title with Violet Accent Divider -->
+                <div class="section-title">Patient Information</div>
+                
+                <div class="form-group">
+                    <label for="ageGroup">Age Group *</label>
+                    <select id="ageGroup" name="ageGroup">
+                        <option value="">Select age group</option>
+                        <option value="2_to_6">2 to &lt;6 years</option>
+                        <option value="6_to_12">6 to &lt;12 years</option>
+                        <option value="12_plus">≥12 years</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="weight">Weight (kg) *</label>
+                    <input type="number" id="weight" min="5" max="200" step="0.1" placeholder="Enter weight in kg">
+                </div>
+
+                <div class="form-group">
+                    <label for="hepatic">Hepatic Function *</label>
+                    <select id="hepatic">
+                        <option value="">Select hepatic function</option>
+                        <option value="none_mild">None/Mild (Child-Pugh Class A)</option>
+                        <option value="moderate">Moderate (Child-Pugh Class B)</option>
+                        <option value="severe">Severe (Child-Pugh Class C)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="renal">Renal Function *</label>
+                    <select id="renal">
+                        <option value="">Select renal function</option>
+                        <option value="normal_mild">Normal/Mild</option>
+                        <option value="moderate">Moderate (eGFR 30-60 mL/min/1.73m²)</option>
+                        <option value="severe_esrd">Severe/ESRD (eGFR &lt;30 mL/min/1.73m²)</option>
+                    </select>
+                </div>
+
+                <div class="form-group drug-interactions">
+                    <label>Drug Interactions</label>
+                    
+                    <div class="interaction-group contraindicated">
+                        <div class="interaction-title">⚠️ STRONG CYP3A INDUCERS (CONTRAINDICATED)</div>
+                        <select id="strongInducers" name="strongInducers" multiple class="multi-select">
+                            <option value="none" selected>None</option>
+                            <option value="rifampin">Rifampin</option>
+                            <option value="rifabutin">Rifabutin</option>
+                            <option value="phenobarbital">Phenobarbital</option>
+                            <option value="carbamazepine">Carbamazepine</option>
+                            <option value="phenytoin">Phenytoin</option>
+                            <option value="stjohns">St. John's Wort</option>
+                        </select>
+                        <small style="color: #666; font-size: 12px;">Hold Ctrl/Cmd to select multiple options</small>
+                    </div>
+
+                    <div class="interaction-group">
+                        <div class="interaction-title">STRONG CYP3A INHIBITORS</div>
+                        <select id="strongInhibitors" name="strongInhibitors" multiple class="multi-select">
+                            <option value="none" selected>None</option>
+                            <option value="ketoconazole">Ketoconazole</option>
+                            <option value="itraconazole">Itraconazole</option>
+                            <option value="posaconazole">Posaconazole</option>
+                            <option value="voriconazole">Voriconazole</option>
+                            <option value="telithromycin">Telithromycin</option>
+                            <option value="clarithromycin">Clarithromycin</option>
+                        </select>
+                        <small style="color: #666; font-size: 12px;">Hold Ctrl/Cmd to select multiple options</small>
+                    </div>
+
+                    <div class="interaction-group">
+                        <div class="interaction-title">MODERATE CYP3A INHIBITORS</div>
+                        <select id="moderateInhibitors" name="moderateInhibitors" multiple class="multi-select">
+                            <option value="none" selected>None</option>
+                            <option value="fluconazole">Fluconazole</option>
+                            <option value="erythromycin">Erythromycin</option>
+                            <option value="grapefruit">Grapefruit/Grapefruit Juice</option>
+                        </select>
+                        <small style="color: #666; font-size: 12px;">Hold Ctrl/Cmd to select multiple options</small>
+                    </div>
+
+                    <div class="interaction-group">
+                        <div class="interaction-title">OTHER INTERACTIONS TO MONITOR</div>
+                        <select id="monitoringRequired" name="monitoringRequired" multiple class="multi-select">
+                            <option value="none" selected>None</option>
+                            <option value="warfarin">Warfarin (monitor INR)</option>
+                            <option value="digoxin">Digoxin (monitor levels)</option>
+                            <option value="statins">Statins (monitor for myopathy)</option>
+                            <option value="hormonal_contraceptives">Hormonal contraceptives</option>
+                            <option value="glimepiride">Glimepiride/Glipizide</option>
+                        </select>
+                        <small style="color: #666; font-size: 12px;">Hold Ctrl/Cmd to select multiple options</small>
+                    </div>
+                </div>
+
+                <button class="calculate-btn" onclick="calculateDose()">Calculate Dose</button>
+                <button class="reset-btn" onclick="resetForm()">Reset Form</button>
+            </div>
+
+            <div class="results-section">
+                <!-- Section Title with Violet Accent Divider -->
+                <div class="section-title">Dosing Results</div>
+                <div id="results-content">
+                    <p style="text-align: center; color: var(--text-gray); font-style: italic; margin-top: 50px; padding: 20px;">
+                        Enter patient information and click "Calculate Dose" to see dosing recommendations.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="regulatory-info">
+            <div class="regulatory-title">Regulatory Information - UAE</div>
+            
+            <!-- Liver Warning - High Contrast for Safety -->
+            <div class="liver-warning">
+                <div class="liver-warning-title">Important Safety Information &amp; Monitoring Instructions</div>
+                
+                <p><strong>Required Liver Function Test Monitoring Schedule:</strong></p>
+                <ul style="margin: 5px 0 15px 20px; list-style: disc; color: var(--text-gray);">
+                    <li><strong>Baseline:</strong> Assess liver function tests (ALT, AST, alkaline phosphatase, and bilirubin) prior to initiating TRIKAFTA</li>
+                    <li><strong>First 6 months:</strong> Monitor liver function tests every month</li>
+                    <li><strong>Next 12 months:</strong> Monitor every 3 months</li>
+                    <li><strong>Ongoing:</strong> Monitor at least annually thereafter</li>
+                    <li><strong>High-risk patients:</strong> Consider more frequent monitoring for patients with a history of liver disease or liver function test elevations at baseline</li>
+                </ul>
+                
+                <p><strong>Treatment Interruption Criteria:</strong></p>
+                <ul style="margin: 5px 0 10px 20px; list-style: disc; color: var(--text-gray);">
+                    <li>ALT or AST ≥5× the upper limit of normal (ULN)</li>
+                    <li>ALT or AST ≥3× ULN with bilirubin ≥2× ULN</li>
+                    <li>Signs or symptoms of liver injury (jaundice, right upper quadrant pain, nausea, vomiting, altered mental status, ascites)</li>
+                </ul>
+            </div>
+
+            <p style="margin-bottom: 10px; font-size: 0.95em;"><strong>Indication:</strong> Trikafta is indicated for the treatment of cystic fibrosis (CF) in patients aged 2 years and older who have at least one F508del mutation in the cystic fibrosis transmembrane conductance regulator (CFTR) gene or a mutation in the CFTR gene that is responsive based on clinical and/or in vitro data. If the patient's genotype is unknown, an accurate and validated CF mutation test should be used to confirm the presence of at least one indicated mutation.</p>
+            
+            <p style="margin-top: 15px; font-size: 0.9em;"><strong>Manufacturer:</strong> Vertex Pharmaceuticals Incorporated</p>
+            <p style="font-size: 0.9em;"><strong>UAE Distributor:</strong> Biopharma-mea, UAE</p>
+            
+            <div style="margin-top: 25px;">
+                <div class="regulatory-title">UAE Pharmacovigilance Contacts</div>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <strong>General PV:</strong><br>
+                        pv@biopharma-mea.com
+                    </div>
+                    <div class="contact-item">
+                        <strong>UAE Vertex:</strong><br>
+                        UAEQPPV@vrtx.com
+                    </div>
+                    <div class="contact-item">
+                        <strong>MOHAP:</strong><br>
+                        80011111
+                    </div>
+                    <div class="contact-item">
+                        <strong>DOH Abu Dhabi:</strong><br>
+                        PV@doh.gov.ae
+                    </div>
+                    <div class="contact-item">
+                        <strong>DHA Dubai:</strong><br>
+                        800342<br>
+                        regulation@dha.gov.ae
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- New Disclaimer Footer with separated sentences -->
+    <div class="footer-disclaimer">
+        <p>FOR HEALTHCARE PROFESSIONALS ONLY</p>
+        <p>Trikafta® is manufactured for Vertex Pharmaceuticals Incorporated.</p>
+        <p>Vertex, the Vertex triangle logo, and the Trikafta® logo are registered trademarks of Vertex Pharmaceuticals Incorporated.</p>
+        <p>Biopharma-mea is the acting distributor company in UAE on behalf of Vertex Pharmaceuticals.</p>
+        <p>All other trademarks referenced herein are the properties of their respective owners.</p>
+        <p>For reference only. Verify all doses and adjustments with the full UAE TRIKAFTA® Prescribing Information (SmPC) before prescribing.</p>
+    </div>
+
+    <!-- The entire script block is preserved exactly as requested -->
+    <script>
+        // Dosing data
+        const dosingData = {
+            normal_dosing: {
+                age_2_to_6_under_14kg: {
+                    morning: "One packet containing elexacaftor 80 mg/tezacaftor 40 mg/ivacaftor 60 mg oral granules",
+                    evening: "One packet containing ivacaftor 59.5 mg oral granules"
+                },
+                age_2_to_6_over_14kg: {
+                    morning: "One packet containing elexacaftor 100 mg/tezacaftor 50 mg/ivacaftor 75 mg oral granules",
+                    evening: "One packet containing ivacaftor 75 mg oral granules"
+                },
+                age_6_to_12_under_30kg: {
+                    morning: "Two tablets of elexacaftor 50 mg/tezacaftor 25 mg/ivacaftor 37.5 mg (total dose elexacaftor 100 mg/tezacaftor 50 mg/ivacaftor 75 mg)",
+                    evening: "One tablet of ivacaftor 75 mg"
+                },
+                age_6_to_12_over_30kg: {
+                    morning: "Two tablets of elexacaftor 100 mg/tezacaftor 50 mg/ivacaftor 75 mg (total dose elexacaftor 200 mg/tezacaftor 100 mg/ivacaftor 150 mg)",
+                    evening: "One tablet of ivacaftor 150 mg"
+                },
+                age_12_and_older: {
+                    morning: "Two tablets of elexacaftor 100 mg/tezacaftor 50 mg/ivacaftor 75 mg (total dose elexacaftor 200 mg/tezacaftor 100 mg/ivacaftor 150 mg)",
+                    evening: "One tablet of ivacaftor 150 mg"
+                }
+            }
+        };
+
+        function calculateDose() {
+            const resultsContent = document.getElementById('results-content');
+            
+            // Get form values
+            const ageGroup = document.getElementById('ageGroup').value;
+            const weight = parseFloat(document.getElementById('weight').value);
+            const hepatic = document.getElementById('hepatic').value;
+            const renal = document.getElementById('renal').value;
+            
+            // Get drug interactions
+            const strongInducers = Array.from(document.getElementById('strongInducers').selectedOptions)
+                .map(option => option.value)
+                .filter(value => value !== 'none');
+            const strongInhibitors = Array.from(document.getElementById('strongInhibitors').selectedOptions)
+                .map(option => option.value)
+                .filter(value => value !== 'none');
+            const moderateInhibitors = Array.from(document.getElementById('moderateInhibitors').selectedOptions)
+                .map(option => option.value)
+                .filter(value => value !== 'none');
+            const monitoringRequired = Array.from(document.getElementById('monitoringRequired').selectedOptions)
+                .map(option => option.value)
+                .filter(value => value !== 'none');
+            
+            // Validation
+            if (!ageGroup || !weight || !hepatic || !renal) {
+                resultsContent.innerHTML = '<div class="error-message">⚠️ Please complete all required fields marked with *</div>';
+                return;
+            }
+            
+            if (weight < 2) {
+                resultsContent.innerHTML = '<div class="error-message">⚠️ ERROR: Trikafta® is not indicated for patients under 2 years of age.</div>';
+                return;
+            }
+            
+            // Check contraindications
+            if (strongInducers.length > 0) {
+                resultsContent.innerHTML = `
+                    <div class="error-message">
+                        <strong>⚠️ CONTRAINDICATED - DO NOT PRESCRIBE</strong><br>
+                        Strong CYP3A inducers selected: ${strongInducers.join(', ')}<br>
+                        <strong>Effect:</strong> Ivacaftor exposure reduced by ~89%, efficacy lost<br>
+                        <strong>Action:</strong> Do not use Trikafta® with these medications.
+                    </div>
+                `;
+                return;
+            }
+            
+            if (hepatic === 'severe') {
+                resultsContent.innerHTML = `
+                    <div class="error-message">
+                        <strong>⚠️ CONTRAINDICATED</strong><br>
+                        Severe hepatic impairment (Child-Pugh Class C)<br>
+                        <strong>Action:</strong> Do not use Trikafta® in severe hepatic impairment.
+                    </div>
+                `;
+                return;
+            }
+            
+            // Determine base dosing
+            let dosing;
+            if (ageGroup === '2_to_6') {
+                dosing = weight < 14 ? dosingData.normal_dosing.age_2_to_6_under_14kg : dosingData.normal_dosing.age_2_to_6_over_14kg;
+            } else if (ageGroup === '6_to_12') {
+                dosing = weight < 30 ? dosingData.normal_dosing.age_6_to_12_under_30kg : dosingData.normal_dosing.age_6_to_12_over_30kg;
+            } else {
+                dosing = dosingData.normal_dosing.age_12_and_older;
+            }
+            
+            // Apply modifications for interactions and impairments
+            let schedule = 'daily';
+            let warnings = [];
+            let instructions = [];
+            
+            if (strongInhibitors.length > 0) {
+                schedule = 'twice_weekly';
+                warnings.push(`
+                    <div class="error-message">
+                        <strong>⚠️ STRONG CYP3A INHIBITORS DETECTED</strong><br>
+                        Drugs: ${strongInhibitors.join(', ')}<br>
+                        <strong>Effect:</strong> Strongly increase elexacaftor AUC by up to +2.8x, tezacaftor by +4.5x, ivacaftor by +8.5–15.6x<br>
+                        <strong>Schedule:</strong> Take Trikafta® TWICE WEEKLY (every 3-4 days) while on these medications
+                    </div>
+                `);
+                instructions.push('⚠️ TWICE WEEKLY dosing required due to strong CYP3A inhibitors');
+            } else if (moderateInhibitors.length > 0) {
+                schedule = 'alternate_daily';
+                warnings.push(`
+                    <div class="warning-message">
+                        <strong>⚠️ MODERATE CYP3A INHIBITORS DETECTED</strong><br>
+                        Drugs: ${moderateInhibitors.join(', ')}<br>
+                        <strong>Effect:</strong> Ivacaftor AUC increased by +2.9x; elexacaftor &amp; tezacaftor ~+2x<br>
+                        <strong>Schedule:</strong> Take Trikafta® every OTHER day while on these medications
+                    </div>
+                `);
+                instructions.push('⚠️ ALTERNATE DAY dosing required due to moderate CYP3A inhibitors');
+            }
+            
+            if (hepatic === 'moderate') {
+                warnings.push(`
+                    <div class="warning-message">
+                        <strong>⚠️ MODERATE HEPATIC IMPAIRMENT</strong><br>
+                        Not recommended except if no alternatives available.<br>
+                        Use reduced dose with close monitoring of liver function.
+                    </div>
+                `);
+            }
+            
+            if (renal === 'severe_esrd') {
+                warnings.push(`
+                    <div class="warning-message">
+                        <strong>⚠️ SEVERE RENAL IMPAIRMENT/ESRD</strong><br>
+                        Use with caution - very limited clinical data available.<br>
+                        Monitor closely for adverse effects.
+                    </div>
+                `);
+            }
+            
+            // Build results
+            let html = '<div class="section-title" style="color: var(--dark-blue); border-bottom-color: var(--accent-violet);">Recommended Trikafta® Dosing Regimen</div>';
+            
+            // Add warnings first
+            warnings.forEach(warning => {
+                html += warning;
+            });
+            
+            // Add dosing
+            html += `
+                <div class="dose-result">
+                    <div class="dose-time">☀️ MORNING DOSE</div>
+                    <div class="dose-detail">${dosing.morning}</div>
+                    <div class="dose-time">🌙 EVENING DOSE (12 hours later)</div>
+                    <div class="dose-detail">${dosing.evening}</div>
+                    
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--primary-teal); font-weight: bold; color: var(--dark-blue);">
+                        📋 ADMINISTRATION INSTRUCTIONS:
+                    </div>
+                    <ul style="margin: 10px 0 0 20px; color: var(--text-gray); list-style: disc;">
+                        <li>Take approximately 12 hours apart</li>
+                        <li><strong>Take with fat-containing food</strong></li>
+                        <li>Swallow tablets/granules whole - do not crush, chew, or break</li>
+                        ${instructions.map(instruction => `<li style="color: var(--accent-violet); font-weight: bold;">${instruction}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            
+            // Add missed dose guidance
+            html += getMissedDoseGuidance();
+            
+            // Add monitoring drug information if selected
+            if (monitoringRequired.length > 0) {
+                html += `
+                    <div class="warning-message">
+                        <strong>📋 DRUGS REQUIRING MONITORING</strong><br>
+                        Selected: ${monitoringRequired.join(', ')}<br>
+                        <strong>Action:</strong> Implement appropriate monitoring protocols for each drug
+                    </div>
+                `;
+            }
+            
+            // Add print button
+            html += '<button class="print-btn" onclick="printResults()">🖨️ Print Results</button>';
+            
+            resultsContent.innerHTML = html;
+        }
+        
+        function getMissedDoseGuidance() {
+            return `
+                <div class="missed-dose-guidance">
+                    <div class="missed-dose-title">📝 MISSED DOSE GUIDANCE</div>
+                    <strong>≤6 hours late:</strong> Take missed dose immediately, continue normal routine<br><br>
+                    <strong>&gt;6 hours late:</strong><br>
+                    • <strong>Morning dose missed:</strong> Take as soon as possible, skip evening dose, resume normal schedule next day<br>
+                    • <strong>Evening dose missed:</strong> Skip the dose, resume morning dose as normal<br><br>
+                    <strong>⚠️ NEVER combine AM + PM doses</strong>
+                </div>
+            `;
+        }
+        
+        function resetForm() {
+            // Reset all form elements
+            document.getElementById('ageGroup').value = '';
+            document.getElementById('weight').value = '';
+            document.getElementById('hepatic').value = '';
+            document.getElementById('renal').value = '';
+            
+            // Reset multi-select dropdowns
+            document.getElementById('strongInducers').selectedIndex = 0;
+            document.getElementById('strongInhibitors').selectedIndex = 0;
+            document.getElementById('moderateInhibitors').selectedIndex = 0;
+            document.getElementById('monitoringRequired').selectedIndex = 0;
+            
+            // Reset results
+            document.getElementById('results-content').innerHTML = `
+                <p style="text-align: center; color: var(--text-gray); font-style: italic; margin-top: 50px; padding: 20px;">
+                    Enter patient information and click "Calculate Dose" to see dosing recommendations.
+                </p>
+            `;
+        }
+        
+        function printResults() {
+            // Check if results are available
+            const resultsContent = document.getElementById('results-content');
+            
+            if (!resultsContent || resultsContent.innerHTML.includes('Enter patient information')) {
+                // Using a message box instead of alert()
+                const messageBox = document.createElement('div');
+                messageBox.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; border: 2px solid var(--primary-teal); padding: 20px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 1000; font-family: inherit;';
+                messageBox.innerHTML = '<strong>Warning:</strong> Please calculate a dose first before printing.';
+                document.body.appendChild(messageBox);
+                setTimeout(() => document.body.removeChild(messageBox), 3000);
+                return;
+            }
+            
+            // Create a new window for printing
+            const printWindow = window.open('', '_blank');
+            
+            // Get current form values
+            const ageGroup = document.getElementById('ageGroup').selectedOptions[0]?.text || 'Not specified';
+            const weight = document.getElementById('weight').value || 'Not specified';
+            const hepatic = document.getElementById('hepatic').selectedOptions[0]?.text || 'Not specified';
+            const renal = document.getElementById('renal').selectedOptions[0]?.text || 'Not specified';
+            const currentDate = new Date().toLocaleDateString();
+            
+            // Get regulatory info
+            const regulatoryInfo = document.querySelector('.regulatory-info').innerHTML;
+
+            // Define print disclaimer (needs to match the new structure)
+            const printDisclaimer = `
+                <div style="font-size: 10px; color: black; text-align: center; margin-top: 15px; border-top: 1px solid black; padding-top: 10px;">
+                    <p style="margin: 5px 0; text-align: center;">FOR HEALTHCARE PROFESSIONALS ONLY</p>
+                    <p style="margin: 5px 0; text-align: center;">Trikafta® is manufactured for Vertex Pharmaceuticals Incorporated.</p>
+                    <p style="margin: 5px 0; text-align: center;">Vertex, the Vertex triangle logo, and the Trikafta® logo are registered trademarks of Vertex Pharmaceuticals Incorporated.</p>
+                    <p style="margin: 5px 0; text-align: center;">Biopharma-mea is the acting distributor company in UAE on behalf of Vertex Pharmaceuticals.</p>
+                    <p style="margin: 5px 0; text-align: center;">All other trademarks referenced herein are the properties of their respective owners.</p>
+                    <p style="margin: 5px 0; text-align: center;">For reference only. Verify all doses and adjustments with the full UAE TRIKAFTA® Prescribing Information (SmPC) before prescribing.</p>
+                </div>
+            `;
+            
+            // Build print content
+            const printContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Trikafta® Dosing Results</title>
+                    <style>
+                        body { font-family: 'Inter', Arial, sans-serif; margin: 20px; color: black; }
+                        .header { text-align: center; border: 2px solid black; padding: 20px; margin-bottom: 20px; }
+                        .brand-title { font-size: 24px; font-weight: bold; color: #1CBAB6; }
+                        .subtitle { font-size: 16px; margin-top: 5px; }
+                        .patient-info, .results-section, .regulatory-info, .liver-warning, .dose-result, .error-message, .warning-message, .missed-dose-guidance { 
+                            border: 2px solid black; padding: 15px; margin-bottom: 20px; 
+                            page-break-inside: avoid;
+                        }
+                        .dose-result { border: 1px solid #ccc; }
+                        .dose-time { font-weight: bold; color: #264D85; margin-bottom: 8px; border-bottom: 1px solid black; padding-bottom: 5px;}
+                        .liver-warning { border: 3px solid red; }
+                        ul { margin: 10px 0 10px 20px; list-style: disc; }
+                        /* Ensure text colors are black for print */
+                        h3, p, li, strong { color: black !important; } 
+                        .regulatory-title { color: #264D85; font-weight: bold; font-size: 18px; margin-bottom: 15px; border-bottom: 2px solid #1CBAB6; padding-bottom: 5px; }
+                        .contact-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+                        .contact-item { border: 1px solid #ccc; padding: 10px; border-radius: 5px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <div class="brand-title">Trikafta®</div>
+                        <div class="subtitle">Professional Dosing Calculator - Results</div>
+                        <div>elexacaftor/tezacaftor/ivacaftor - UAE Healthcare Professionals</div>
+                    </div>
+                    
+                    <div class="patient-info">
+                        <h3>Patient Information</h3>
+                        <p><strong>Age Group:</strong> ${ageGroup}</p>
+                        <p><strong>Weight:</strong> ${weight} kg</p>
+                        <p><strong>Hepatic Function:</strong> ${hepatic}</p>
+                        <p><strong>Renal Function:</strong> ${renal}</p>
+                        <p><strong>Date Generated:</strong> ${currentDate}</p>
+                    </div>
+                    
+                    <div class="results-section">
+                        ${resultsContent.innerHTML}
+                    </div>
+                    
+                    <div class="regulatory-info">
+                        ${regulatoryInfo}
+                    </div>
+                    ${printDisclaimer}
+                </body>
+                </html>
+            `;
+            
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            
+            // Wait for content to load then print
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+        }
+        
+        function attachEventListeners() {
+            const weightInput = document.getElementById('weight');
+            if (weightInput) {
+                weightInput.addEventListener('input', function() {
+                    // This logic provides real-time visual feedback for the weight input boundary
+                    if (this.value && (parseFloat(this.value) < 5 || parseFloat(this.value) > 200)) {
+                        this.style.borderColor = '#D32F2F'; // Red border for out-of-range
+                    } else if (this.value && parseFloat(this.value) < 2) {
+                         this.style.borderColor = '#D32F2F'; // Red border for too low weight
+                    } else {
+                        this.style.borderColor = 'var(--border-gray)'; // Normal border
+                    }
+                });
+            }
+        }
+        
+        // Add event listeners for real-time validation
+        document.addEventListener('DOMContentLoaded', function() {
+            attachEventListeners();
+        });
+    </script>
+</body>
+</html>
