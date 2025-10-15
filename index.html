@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trikafta® Professional Dosing Calculator</title>
+    <title>Trikafta® Dosing Calculator</title>
     <!-- Font Fallback: Adhering to Gotham Rounded/Arial Rounded MT Bold preference, with Inter as a clean sans-serif fallback -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
     <style>
@@ -182,13 +182,18 @@
 
         /* --- Multi-Select Group Styling (Updated for size/space) --- */
         .multi-select {
-            min-height: 140px; /* Increased height for less "tightness" */
-            font-size: 15px; /* Slightly larger text for options */
+            min-height: 180px; /* Increased height for better visibility on all screens */
+            font-size: 16px; /* Slightly larger text for options for better readability */
             border-radius: var(--radius-medium);
-            padding: 10px; /* Slightly more internal padding */
+            padding: 10px; 
             border: 1px solid var(--border-gray);
             background-color: var(--light-gray);
-            line-height: 1.4; /* Better line spacing */
+            line-height: 1.5; /* Better line spacing */
+        }
+        
+        .multi-select option {
+            padding: 5px 0;
+            margin: 2px 0;
         }
 
         .multi-select option:checked {
@@ -407,7 +412,7 @@
         }
 
 
-        /* --- Responsiveness --- */
+        /* --- Responsiveness (Updated for better mobile experience) --- */
         @media (max-width: 992px) {
             .main-content {
                 grid-template-columns: 1fr;
@@ -426,6 +431,20 @@
             }
             .input-section, .results-section, .regulatory-info {
                 padding: 20px;
+            }
+            /* Ensure inputs are easily tappable on mobile */
+            input[type="number"], select {
+                padding: 16px 12px;
+                font-size: 18px;
+            }
+            .multi-select {
+                min-height: 180px;
+                font-size: 16px;
+                padding: 15px;
+            }
+            .calculate-btn {
+                padding: 18px 30px;
+                font-size: 1.2em;
             }
         }
 
